@@ -1,10 +1,12 @@
 package net.tuchnyak.router;
 
 import net.tuchnyak.element.AdminIndexElement;
+import net.tuchnyak.element.AdminProjectsElement;
 import net.tuchnyak.element.AdminUploadElement;
 import net.tuchnyak.element.BlogPostElement;
 import net.tuchnyak.exception.auth.NotAuthenticatedActionException;
 import net.tuchnyak.service.PostUploadService;
+import net.tuchnyak.service.ProjectService;
 import net.tuchnyak.util.Logging;
 import rife.authentication.credentialsmanagers.DatabaseUsers;
 import rife.authentication.elements.AuthConfig;
@@ -28,13 +30,15 @@ public class AdminRouter extends AbstractRouter implements Logging {
     private final PostUploadService postService;
     private final DatabaseUsers dbUsers;
     private final DatabaseSessions dbSessions;
+    private final ProjectService projectService;
 
-    public AdminRouter(AuthConfig authConfig, PostUploadService postService, DatabaseUsers dbUsers, DatabaseSessions dbSessions) {
+    public AdminRouter(AuthConfig authConfig, PostUploadService postService, DatabaseUsers dbUsers, DatabaseSessions dbSessions, ProjectService projectService) {
         super(new AdminIndexElement(postService));
         this.authConfig = authConfig;
         this.postService = postService;
         this.dbUsers = dbUsers;
         this.dbSessions = dbSessions;
+        this.projectService = projectService;
     }
 
     @Override
@@ -64,11 +68,12 @@ public class AdminRouter extends AbstractRouter implements Logging {
             c.redirect(getRootRoute());
         });
 
-        get(
-                "/draft",
+        get("/draft",
                 PathInfoHandling.MAP(m -> m.p("slug")),
                 () -> new BlogPostElement(postService, true)
         );
+
+        get("/projects", PathInfoHandling.NONE, () -> new AdminProjectsElement(projectService));
 
         getLogger().info(">>> Admin router setup");
     }
