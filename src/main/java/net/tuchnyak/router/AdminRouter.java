@@ -1,9 +1,6 @@
 package net.tuchnyak.router;
 
-import net.tuchnyak.element.AdminIndexElement;
-import net.tuchnyak.element.AdminProjectsElement;
-import net.tuchnyak.element.AdminUploadElement;
-import net.tuchnyak.element.BlogPostElement;
+import net.tuchnyak.element.*;
 import net.tuchnyak.exception.auth.NotAuthenticatedActionException;
 import net.tuchnyak.service.PostUploadService;
 import net.tuchnyak.service.ProjectService;
@@ -55,7 +52,7 @@ public class AdminRouter extends AbstractRouter implements Logging {
                 case "PUBLISH" -> postService.publishPost(id);
                 case "UNPUBLISH" -> postService.unpublishPost(id);
                 case "DELETE" -> postService.deletePost(id);
-                default -> getLogger().warn("Unknown action type: {}", c.parameter("actionType"));
+                default -> getLogger().warn(">>> Unknown action type: {}", c.parameter("actionType"));
             }
             c.redirect(getRootRoute());
         });
@@ -73,7 +70,8 @@ public class AdminRouter extends AbstractRouter implements Logging {
                 () -> new BlogPostElement(postService, true)
         );
 
-        get("/projects", PathInfoHandling.NONE, () -> new AdminProjectsElement(projectService));
+        var projectsRoute = get("/projects", PathInfoHandling.NONE, () -> new AdminProjectsElement(projectService));
+        post("/projects", () -> new AdminProjectsPostElement(projectService, projectsRoute));
 
         getLogger().info(">>> Admin router setup");
     }

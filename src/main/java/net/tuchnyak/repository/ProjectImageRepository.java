@@ -11,6 +11,13 @@ import java.util.List;
 public interface ProjectImageRepository {
 
     List<ProjectImageIdOnly> getProjectImageIdListByProjectIdList(List<Integer> projectIdList);
+
     ProjectImage getImageById(int imageId);
+
+    int deleteByProjectId(int projectId);
+
+    void saveAll(List<byte[]> fileByteList, int projectId);
+
+    void deleteById(Integer imageId);
 
 }

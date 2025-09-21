@@ -17,4 +17,12 @@ public class StringUtil implements Logging {
         return initial.substring(0, maxLength);
     }
 
+    public Integer toIntOrNull(String number) {
+        try {
+            return Integer.parseInt(number);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
 }

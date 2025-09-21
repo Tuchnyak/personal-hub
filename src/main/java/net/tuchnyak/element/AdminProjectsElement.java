@@ -26,7 +26,6 @@ public class AdminProjectsElement extends AbstractLayoutElement {
         template.setBlock("js_include", "js_include");
 
         var projectList = projectService.getAllProjectsWithImages();
-        getLogger().info(">>> Fetched {} projects", projectList.size());
 
         if (projectList.isEmpty()) {
             template.appendBlock("project_list", "empty_list_block");
@@ -34,25 +33,27 @@ public class AdminProjectsElement extends AbstractLayoutElement {
             return;
         }
 
-        var projectAppender = new BlockAppendHandler(template);
-        projectList.stream()
-                .sorted(Comparator.comparingInt(p -> p.getProject().getSort_position()))
-                .forEach(projectItem -> {
-                    template.setValue("project_id", projectItem.getProject().getId());
-                    template.setValue("project_name", projectItem.getProject().getTitle());
-                    template.setValue("project_description", projectItem.getProject().getDescription());
-                    template.setValue("project_technologies", projectItem.getProject().getTechnologies());
-                    template.setValue("project_url", projectItem.getProject().getProject_url());
-                    template.setValue("project_repo_url", projectItem.getProject().getRepo_url());
+        try (var projectAppender = new BlockAppendHandler(template)) {
+            projectList.stream()
+                    .sorted(Comparator.comparingInt(p -> p.getProject().getSort_position()))
+                    .forEach(projectItem -> {
+                        template.setValue("project_id", projectItem.getProject().getId());
+                        template.setValue("project_sort_position", projectItem.getProject().getSort_position());
+                        template.setValue("project_name", projectItem.getProject().getTitle());
+                        template.setValue("project_description", projectItem.getProject().getDescription());
+                        template.setValue("project_technologies", projectItem.getProject().getTechnologies());
+                        template.setValue("project_url", projectItem.getProject().getProject_url());
+                        template.setValue("project_repo_url", projectItem.getProject().getRepo_url());
 
-                    var imageAppender = new BlockAppendHandler(template);
-                    projectItem.getProjectImageIdList().forEach(imageIdOnly -> {
-                        template.setValue("image_id", imageIdOnly.getId());
-                        imageAppender.setOrAppend("images", "image_item");
+                        try (var imageAppender = new BlockAppendHandler("images", template)) {
+                            projectItem.getProjectImageIdList().forEach(imageIdOnly -> {
+                                template.setValue("image_id", imageIdOnly.getId());
+                                imageAppender.setOrAppend("image_item");
+                            });
+                            projectAppender.setOrAppend("project_list", "project_item");
+                        }
                     });
-
-                    projectAppender.setOrAppend("project_list", "project_item");
-                });
+        }
 
         c.print(template);
     }
