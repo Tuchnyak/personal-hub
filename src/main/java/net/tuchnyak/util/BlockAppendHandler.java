@@ -8,6 +8,7 @@ import rife.template.Template;
 public class BlockAppendHandler implements AutoCloseable {
 
     private final Template template;
+
     private final String contentVarName;
     private int count = 0;
 
@@ -16,14 +17,19 @@ public class BlockAppendHandler implements AutoCloseable {
         this.contentVarName = "";
     }
 
+    /**
+     * Use only for sublist
+     * @param contentVarName
+     * @param template
+     */
     public BlockAppendHandler(String contentVarName, Template template) {
         this.contentVarName = contentVarName;
         this.template = template;
     }
 
-    public void setOrAppend(String name) {
-        var varName = contentVarName.isBlank() ? name : contentVarName;
-        setOrAppend(varName, name);
+    public void setOrAppend(String blockName) {
+        var varName = contentVarName.isBlank() ? blockName : contentVarName;
+        setOrAppend(varName, blockName);
     }
 
     public void setOrAppend(String contentVarName, String blockName) {

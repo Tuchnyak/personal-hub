@@ -2,6 +2,7 @@ package net.tuchnyak.router;
 
 import net.tuchnyak.element.*;
 import net.tuchnyak.exception.auth.NotAuthenticatedActionException;
+import net.tuchnyak.service.CvService;
 import net.tuchnyak.service.PostUploadService;
 import net.tuchnyak.service.ProjectService;
 import net.tuchnyak.util.Logging;
@@ -28,14 +29,23 @@ public class AdminRouter extends AbstractRouter implements Logging {
     private final DatabaseUsers dbUsers;
     private final DatabaseSessions dbSessions;
     private final ProjectService projectService;
+    private final CvService cvService;
 
-    public AdminRouter(AuthConfig authConfig, PostUploadService postService, DatabaseUsers dbUsers, DatabaseSessions dbSessions, ProjectService projectService) {
+    public AdminRouter(
+            AuthConfig authConfig,
+            PostUploadService postService,
+            DatabaseUsers dbUsers,
+            DatabaseSessions dbSessions,
+            ProjectService projectService,
+            CvService cvService
+    ) {
         super(new AdminIndexElement(postService));
         this.authConfig = authConfig;
         this.postService = postService;
         this.dbUsers = dbUsers;
         this.dbSessions = dbSessions;
         this.projectService = projectService;
+        this.cvService = cvService;
     }
 
     @Override
@@ -72,6 +82,8 @@ public class AdminRouter extends AbstractRouter implements Logging {
 
         var projectsRoute = get("/projects", PathInfoHandling.NONE, () -> new AdminProjectsElement(projectService));
         post("/projects", () -> new AdminProjectsPostElement(projectService, projectsRoute));
+
+        get("/cv", PathInfoHandling.NONE, new AdminCvElement(cvService));
 
         getLogger().info(">>> Admin router setup");
     }

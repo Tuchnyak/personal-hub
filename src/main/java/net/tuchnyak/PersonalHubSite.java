@@ -12,10 +12,7 @@ import net.tuchnyak.router.AdminRouter;
 import net.tuchnyak.router.BlogRouter;
 import net.tuchnyak.router.CvRouter;
 import net.tuchnyak.router.ProjectRouter;
-import net.tuchnyak.service.PostUploadService;
-import net.tuchnyak.service.PostUploadServiceImpl;
-import net.tuchnyak.service.ProjectService;
-import net.tuchnyak.service.ProjectServiceImpl;
+import net.tuchnyak.service.*;
 import net.tuchnyak.util.Logging;
 import rife.authentication.credentialsmanagers.DatabaseUsers;
 import rife.authentication.credentialsmanagers.DatabaseUsersFactory;
@@ -42,7 +39,7 @@ public class PersonalHubSite extends Site implements Logging {
 
     public static final StringEncryptor DRUPAL_PASSWORD_ENCRYPTOR = StringEncryptor.DRUPAL;
 
-    private final CvRepository cvRepository;
+    private final CvService cvService;
     private final ProjectService projectService;
     private final PostUploadService postService;
     private final CredsHolder credsHolder;
@@ -59,7 +56,7 @@ public class PersonalHubSite extends Site implements Logging {
                 dataSource,
                 new PostUploadServiceImpl(new PostRepositoryImpl(dataSource))
         ).implementMigrations();
-        cvRepository = new CvRepositoryImpl(dataSource);
+        cvService = new CvServiceImpl(new CvRepositoryImpl(dataSource));
         postService = new PostUploadServiceImpl(new PostRepositoryImpl(dataSource));
         projectService = new ProjectServiceImpl(
                 new ProjectRepositoryImpl(dataSource),
@@ -74,13 +71,13 @@ public class PersonalHubSite extends Site implements Logging {
 
         get("/", new IndexElement(postService));
 
-        group("/cv", new CvRouter(cvRepository));
+        group("/cv", new CvRouter(cvService));
         group("/projects", new ProjectRouter(projectService));
         group("/blog", new BlogRouter(postService));
 
         var login = getPost(appConfigurations.authProperties().endpointLogin(), new Login(authConfig, TemplateFactory.HTML.get("auth/login")));
         get(appConfigurations.authProperties().endpointLogout(), new Logout(authConfig, TemplateFactory.HTML.get("auth/logout")));
-        AdminRouter adminRouter = new AdminRouter(authConfig, postService, dbUsers, databaseSessions, projectService);
+        AdminRouter adminRouter = new AdminRouter(authConfig, postService, dbUsers, databaseSessions, projectService, cvService);
         group(appConfigurations.authProperties().endpointAdmin(), adminRouter);
         authConfig.loginRoute(login)
                 .landingRoute(adminRouter.getRootRoute());

@@ -1,6 +1,9 @@
 package net.tuchnyak.service;
 
 import net.tuchnyak.model.cv.ContactInfo;
+import net.tuchnyak.model.cv.Education;
+import net.tuchnyak.model.cv.Skill;
+import net.tuchnyak.model.cv.WorkExperience;
 import net.tuchnyak.repository.CvRepository;
 import net.tuchnyak.util.BlockAppendHandler;
 import rife.template.Template;
@@ -80,6 +83,30 @@ public class CvServiceImpl implements CvService {
                             cvTemplate.appendBlock("education");
                         }
                 );
+    }
+
+    @Override
+    public List<ContactInfo> getContacts() {
+
+        return cvRepository.getContactInfoList();
+    }
+
+    @Override
+    public List<Skill> getSkills() {
+
+        return cvRepository.getSkillList();
+    }
+
+    @Override
+    public List<WorkExperience> getWorkExperienceList() {
+
+        return cvRepository.getWorkExperienceList();
+    }
+
+    @Override
+    public List<Education> getEducationList() {
+
+        return cvRepository.getEducationList();
     }
 
     void parseDescription(String description, Template cvTemplate) {

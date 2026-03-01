@@ -1,14 +1,13 @@
 package net.tuchnyak.element;
 
 import net.tuchnyak.service.CvService;
-import net.tuchnyak.service.CvServiceImpl;
 import rife.engine.*;
 
 public class CvElement extends AbstractLayoutElement {
 
     private final CvService cvService;
 
-    public CvElement(CvServiceImpl cvService) {
+    public CvElement(CvService cvService) {
         super("cv_include");
         this.cvService = cvService;
     }
